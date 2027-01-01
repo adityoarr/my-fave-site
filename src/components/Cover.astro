@@ -1,0 +1,29 @@
+---
+import { fallbackCover } from '../lib/cover';
+
+interface Props {
+  src?: string;
+  /** Judul item, dipakai untuk membuat sampul cadangan. */
+  title: string;
+  alt?: string;
+  width: number;
+  height: number;
+  accent?: string;
+  eager?: boolean;
+}
+
+const { src, title, alt = '', width, height, accent, eager = false } = Astro.props;
+const fallback = fallbackCover(title, width, height, accent);
+---
+
+<img
+  src={src ?? fallback}
+  data-fb={src ? fallback : undefined}
+  onerror={src ? 'this.onerror=null;this.src=this.dataset.fb' : undefined}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  referrerpolicy="no-referrer"
+/>

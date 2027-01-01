@@ -52,8 +52,8 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
 ---
 
 <BaseLayout
-  title={`${meta?.title ?? 'Series'} — Watchlist — vibes·arr`}
-  description="Daftar episode dari series pilihan."
+  title={`${meta?.title ?? 'Series'} — vibes·arr`}
+  description={`Daftar episode ${meta?.title ?? 'series pilihan'}.`}
   acc="watch"
   page="watchlist"
 >
@@ -65,20 +65,15 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
       cursor:pointer;transition:background .3s;text-align:left;width:100%;
     }
     .ep-row:hover{background:rgba(255,255,255,.03)}
-    .ep-no{font-family:var(--font-m);font-size:.72rem;color:var(--acc)}
+    .ep-no{font-family:var(--font-m);font-size:.75rem;color:var(--acc)}
     .ep-info{min-width:0}
     .ep-info strong{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ep-info span{font-size:.78rem;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ep-info span{font-size:.8rem;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ep-src{
-      font-family:var(--font-m);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+      font-family:var(--font-m);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
       color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.3em .8em;white-space:nowrap;
     }
-    .ep-act{font-family:var(--font-m);font-size:.66rem;color:var(--acc);white-space:nowrap}
-    .back-link{
-      font-family:var(--font-m);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
-      color:var(--mut);display:inline-flex;gap:.5rem;align-items:center;margin-bottom:1rem;transition:color .3s;
-    }
-    .back-link:hover{color:var(--ink)}
+    .ep-act{font-family:var(--font-m);font-size:.75rem;color:var(--acc);white-space:nowrap}
     @media (max-width:640px){
       .ep-row{grid-template-columns:3.6rem 1fr auto}
       .ep-src{display:none}
@@ -87,8 +82,7 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
 
   <section class="p-hero">
     <div class="wrap">
-      <a class="back-link" href="/watchlist">← kembali ke watchlist</a>
-      <p class="crumb">rak / tontonan / series</p>
+      <p class="crumb"><a href="/">rak</a> / <a href="/watchlist">watchlist</a> / series</p>
       <h1 style="font-size:clamp(2.2rem,6vw,4rem)">{meta?.title ?? 'Series'}</h1>
 
       {meta && <p class="lead">{meta.year ?? '—'}</p>}
@@ -101,9 +95,9 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
 
   <div class="wrap">
     {loadError ? (
-      <p class="fine" style="margin-top:2rem">{loadError}</p>
+      <p class="empty">{loadError}</p>
     ) : episodes.length === 0 ? (
-      <p class="fine" style="margin-top:2rem">belum ada episode untuk series ini.</p>
+      <p class="empty">belum ada episode untuk series ini.</p>
     ) : (
       <div class="ep-list" data-stagger>
         {episodes.map((ep) => (
@@ -116,15 +110,14 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
           >
             <span class="ep-no">EP {ep.episode}</span>
             <span class="ep-info">
-              <strong>Episode {ep.episode}</strong>
-              <span>{ep.subtitle && ep.subtitle !== '-' ? ep.subtitle : (ep.source ?? '—')}</span>
+              <strong>{ep.subtitle && ep.subtitle !== '-' ? ep.subtitle : `Episode ${ep.episode}`}</strong>
             </span>
             <span class="ep-src">{ep.source ?? '—'}</span>
             <span
               class="ep-act"
               title={embedOk(ep) ? 'Putar embed' : 'Buka tautan asli di tab baru'}
             >
-              {embedOk(ep) ? '▶ putar' : '↗'}
+              {embedOk(ep) ? '▶ putar' : '↗ buka'}
             </span>
           </button>
         ))}
@@ -133,7 +126,7 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
   </div>
 
   <!-- modal player embed -->
-  <div id="epModal" class="modal" hidden>
+  <dialog id="epModal" class="modal" aria-labelledby="epModalTitle">
     <div class="m-back" data-close></div>
     <div class="m-box">
       <div class="m-frame">
@@ -147,13 +140,13 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
       </div>
       <div class="m-bar">
         <strong id="epModalTitle" class="m-title">—</strong>
-        <button class="m-close" type="button" data-close>✕ tutup [esc]</button>
+        <button class="m-close" type="button" data-close>✕ tutup</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script>
-    const modal  = document.getElementById('epModal') as HTMLDivElement | null;
+    const modal  = document.getElementById('epModal') as HTMLDialogElement | null;
     const frame  = document.getElementById('epFrame') as HTMLIFrameElement | null;
     const mTitle = document.getElementById('epModalTitle') as HTMLElement | null;
 
@@ -161,16 +154,11 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
       if (!modal || !frame) return;
       frame.src = url;
       if (mTitle) mTitle.textContent = title || '—';
-      modal.hidden = false;
-      document.body.style.overflow = 'hidden';
+      modal.showModal();
     }
 
-    function closeModal() {
-      if (!modal || !frame) return;
-      modal.hidden = true;
-      frame.src = 'about:blank'; // menghentikan embed
-      document.body.style.overflow = '';
-    }
+    // Menghentikan video saat dialog ditutup (tombol, klik di luar, atau esc)
+    modal?.addEventListener('close', () => { if (frame) frame.src = 'about:blank'; });
 
     document.querySelectorAll('.ep-row').forEach((row) => {
       row.addEventListener('click', () => {
@@ -188,11 +176,6 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
           setTimeout(() => row.classList.remove('deny'), 450);
         }
       });
-    });
-
-    modal?.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeModal));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
     });
   </script>
 </BaseLayout>

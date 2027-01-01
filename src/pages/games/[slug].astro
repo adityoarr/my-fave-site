@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemDetail from '../../components/ItemDetail.astro';
+import { games, gameStatus, hoursLabel, ratingLabel, type Game } from '../../data/games';
+import { SITE_NAME } from '../../data/site';
+
+export function getStaticPaths() {
+  return games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+const { game } = Astro.props as { game: Game };
+const others = games.filter((g) => g.slug !== game.slug);
+const related = [...others.filter((g) => g.status === game.status), ...others.filter((g) => g.status !== game.status)].slice(0, 5);
+---
+
+<BaseLayout title={`${game.title} — ${SITE_NAME}`} description={`${game.title}. ${game.note}`} acc="games" page="detail">
+  <ItemDetail
+    rack={{ href: '/games', label: 'games' }}
+    title={game.title}
+    kicker={game.platforms.join(' · ')}
+    cover={game.cover}
+    accent="#ffd166"
+    note={game.note}
+    facts={[
+      { label: 'Status', value: gameStatus[game.status].label },
+      { label: 'Waktu main', value: hoursLabel(game) },
+      { label: 'Nilai', value: ratingLabel(game) },
+    ]}
+    related={related.map((r) => ({ href: `/games/${r.slug}`, title: r.title, sub: gameStatus[r.status].label, cover: r.cover }))}
+  />
+</BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import WipModal from '../components/WipModal.astro';
+import { navItems, socialItems, SITE_DESCRIPTION, SITE_NAME } from '../data/site';
 
 interface Props {
   title: string;
@@ -9,39 +10,49 @@ interface Props {
   page?: string;
 }
 
-const {
-  title,
-  description = 'Arsip kecil hal-hal favorit. Dikurasi manual, diperbarui tiap lagi jatuh cinta sama sesuatu yang baru.',
-  acc = 'home',
-  page = 'home',
-} = Astro.props;
+const { title, description = SITE_DESCRIPTION, acc = 'home', page = 'home' } = Astro.props;
 
-const navItems = [
-  { href: '/', label: 'Home', color: 'var(--c-home)' },
-  { href: '/listen', label: 'Listen', color: 'var(--c-listen)' },
-  { href: '/watchlist', label: 'Watchlist', color: 'var(--c-watch)' },
-  { href: '/read', label: 'Read', color: 'var(--c-read)' },
-  { href: '/games', label: 'Games', color: 'var(--c-games)' },
-];
-
-const socialItems = [
-  { label: 'Letterboxd ↗', href: '#' },
-  { label: 'AniList ↗', href: '#' },
-  { label: 'Last.fm ↗', href: '#' },
-  { label: 'Steam ↗', href: '#' },
-  { label: 'Goodreads ↗', href: '#' },
-];
-
+const socials = socialItems.filter((s) => s.href);
 const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const canonical = new URL(currentPath || '/', Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+
+const isActive = (href: string) =>
+  href === '/'
+    ? currentPath === ''
+    : currentPath === href ||
+      currentPath.startsWith(`${href}/`) ||
+      (href === '/watchlist' && currentPath.startsWith('/series/'));
 ---
 
+<!doctype html>
 <html lang="id">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141110" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap"
+    />
 
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -49,18 +60,16 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '');
   </head>
 
   <body data-acc={acc} data-page={page}>
+    <a class="skip" href="#konten">Langsung ke konten</a>
     <div class="bg-glow"></div>
     <div class="bg-dots"></div>
     <div class="noise"></div>
 
     <header class="site-head">
       <div class="wrap head-in">
-        <a class="brand" href="/">
-          vibes<span class="b-dot">·</span>arr
-          <small>personal picks</small>
-        </a>
+        <a class="brand" href="/">vibes<span class="b-dot">·</span>arr <small>personal picks</small></a>
 
-        <button id="navBtn" aria-expanded="false" aria-controls="siteNav" aria-label="Buka menu">
+        <button id="navBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Buka menu">
           <span></span>
           <span></span>
         </button>
@@ -68,76 +77,60 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '');
         <nav id="siteNav" aria-label="Navigasi utama">
           <ul>
             {
-              navItems.map((item) => {
-                const isActive = item.href === '/'
-                  ? currentPath === ''
-                  : currentPath === item.href;
-
-                return (
-                  <li>
-                    <a
-                      href={item.href}
-                      class:list={[{ active: isActive }]}
-                      style={`--dot:${item.color}`}
-                      aria-current={isActive ? 'page' : undefined}
-                    >
-                      <i class="ndot"></i>
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })
-            }
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <main>
-      <slot />
-    </main>
-
-    <footer class="site-foot">
-      <div class="wrap foot-in">
-        <div>
-          <p class="f-logo">rak·ku</p>
-          <p class="f-desc">
-            Arsip kecil hal-hal favorit. Dikurasi manual, diperbarui tiap lagi
-            jatuh cinta sama sesuatu yang baru.
-          </p>
-        </div>
-
-        <div>
-          <h4>Navigasi</h4>
-          <ul class="f-links">
-            {
               navItems.map((item) => (
                 <li>
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div>
-          <h4>Aku juga di</h4>
-          <ul class="f-links">
-            {
-              socialItems.map((item) => (
-                <li>
-                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={item.href}
+                    class:list={[{ active: isActive(item.href) }]}
+                    style={`--dot:${item.color}`}
+                    aria-current={currentPath === item.href.replace(/\/$/, '') ? 'page' : undefined}
+                  >
+                    <i class="ndot"></i>
                     {item.label}
                   </a>
                 </li>
               ))
             }
           </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="konten" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap foot-in">
+        <div>
+          <p class="f-logo">{SITE_NAME}</p>
+          <p class="f-desc">{SITE_DESCRIPTION}</p>
         </div>
+
+        <div>
+          <h2>Navigasi</h2>
+          <ul class="f-links">
+            {navItems.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+        </div>
+
+        {
+          socials.length > 0 && (
+            <div>
+              <h2>Aku juga di</h2>
+              <ul class="f-links">
+                {socials.map((item) => (
+                  <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} ↗</a></li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
       </div>
 
       <div class="wrap foot-bot">
-        <span>© <span id="y">2026</span> vibes — dibuat manual, bukan template</span>
+        <span>© <span id="y">2026</span> {SITE_NAME} — dibuat manual, bukan template</span>
+        <button type="button" class="wip-open" data-open-dialog="wipModal">🚧 masih dikerjakan</button>
         <span>dirakit dengan <b class="heart">♥</b> + kopi</span>
       </div>
     </footer>

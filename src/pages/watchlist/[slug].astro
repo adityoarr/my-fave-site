@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemDetail from '../../components/ItemDetail.astro';
+import { watchItems, watchMeta, watchSections, watchStatus, type WatchItem } from '../../data/watchlist';
+import { SITE_NAME } from '../../data/site';
+
+export function getStaticPaths() {
+  return watchItems.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+
+const { item } = Astro.props as { item: WatchItem };
+const section = watchSections.find((s) => s.id === item.section)!.title;
+const related = watchItems.filter((w) => w.section === item.section && w.slug !== item.slug).slice(0, 5);
+---
+
+<BaseLayout title={`${item.title} — ${SITE_NAME}`} description={`${item.title} (${watchMeta(item)}). ${item.note}`} acc="watch" page="detail">
+  <ItemDetail
+    rack={{ href: '/watchlist', label: 'watchlist' }}
+    title={item.title}
+    kicker={watchMeta(item)}
+    cover={item.cover}
+    accent="#79c0ff"
+    note={item.note}
+    facts={[
+      { label: 'Kategori', value: section },
+      ...(item.year ? [{ label: 'Tahun', value: String(item.year) }] : []),
+      { label: 'Status', value: watchStatus[item.status] },
+    ]}
+    link={{
+      href: `https://www.youtube.com/results?search_query=${encodeURIComponent(item.section === 'dokumenter' ? item.title : `${item.title} trailer`)}`,
+      label: item.section === 'dokumenter' ? 'cari di YouTube' : 'cari trailer di YouTube',
+    }}
+    related={related.map((r) => ({ href: `/watchlist/${r.slug}`, title: r.title, sub: watchMeta(r), cover: r.cover }))}
+  />
+</BaseLayout>

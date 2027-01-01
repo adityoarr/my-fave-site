@@ -1,0 +1,70 @@
+---
+import Cover from './Cover.astro';
+
+interface Props {
+  rack: { href: string; label: string };
+  title: string;
+  kicker: string;
+  cover?: string;
+  accent: string;
+  note: string;
+  facts: { label: string; value: string }[];
+  link?: { href: string; label: string };
+  related: { href: string; title: string; sub: string; cover?: string }[];
+}
+
+const { rack, title, kicker, cover, accent, note, facts, link, related } = Astro.props;
+---
+
+<article class="detail wrap">
+  <div class="d-cover">
+    <Cover src={cover} title={title} alt={`Sampul ${title}`} width={400} height={600} accent={accent} eager />
+  </div>
+
+  <div class="d-body">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">rak</a> / <a href={rack.href}>{rack.label}</a>
+    </nav>
+    <h1>{title}</h1>
+    <p class="d-kicker">{kicker}</p>
+    <blockquote>{note}</blockquote>
+
+    <dl class="d-facts">
+      {facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <slot />
+
+    <div class="d-actions">
+      {link && <a class="btn solid" href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>}
+      <a class="btn" href={rack.href}>← kembali ke {rack.label}</a>
+    </div>
+  </div>
+</article>
+
+{related.length > 0 && (
+  <section class="wrap">
+    <div class="sec-head">
+      <h2>Masih satu rak</h2>
+      <span class="rule"></span>
+    </div>
+    <div class="w-grid">
+      {related.map((r) => (
+        <a class="poster" href={r.href}>
+          <div class="p-cover">
+            <Cover src={r.cover} title={r.title} width={400} height={600} accent={accent} />
+          </div>
+          <div class="p-meta">
+            <strong>{r.title}</strong>
+            <span>{r.sub}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

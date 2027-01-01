@@ -1,0 +1,30 @@
+---
+import { percent, type Book } from '../data/books';
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const done = book.cur >= book.max;
+---
+
+<div
+  class:list={['progress', { done }]}
+  data-progress={book.slug}
+  data-unit={book.unit}
+  data-cur={book.cur}
+  data-max={book.max}
+>
+  <div class="prog" role="progressbar" aria-label={`Progres ${book.title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent(book)}>
+    <i style={`width:${percent(book)}%`}></i>
+  </div>
+  <div class="b-meta">
+    <span class="b-count">{book.unit} {book.cur}/{book.max}</span>
+    <span class="b-pct">{percent(book)}%</span>
+  </div>
+  <div class="b-actions">
+    <button class="b-add" type="button" hidden>＋1 {book.unit === 'ch' ? 'bab' : 'hal'}</button>
+    <span class:list={['b-flag', { 'done-f': done }]}>{book.flag}</span>
+  </div>
+</div>
