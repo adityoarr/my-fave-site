@@ -31,7 +31,7 @@ const isActive = (href: string) =>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141110" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -67,7 +67,7 @@ const isActive = (href: string) =>
 
     <header class="site-head">
       <div class="wrap head-in">
-        <a class="brand" href="/">vibes<span class="b-dot">·</span>arr <small>personal picks</small></a>
+        <a class="brand" href="/" aria-label={`${SITE_NAME}, home`}><img src="/favicon.ico" alt="" width="32" height="32" /> <small>{SITE_NAME}</small></a>
 
         <button id="navBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
           <span></span>

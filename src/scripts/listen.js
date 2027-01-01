@@ -1,4 +1,5 @@
 /* Halaman Listen: memuat lagu dari API dan memutar audio lokal / YouTube lewat satu now playing bar. */
+import { SITE_NAME } from '../data/site';
 import { esc, fallbackCover } from '../lib/cover';
 import { collectionChanged } from './collection.js';
 
@@ -98,7 +99,7 @@ function initPlayer() {
     playBtn.textContent = on ? '❚❚' : '▶';
     playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     bar.classList.toggle('playing', on);
-    document.title = on && current ? `▶ ${current.dataset.title} — vibes·arr` : pageTitle;
+    document.title = on && current ? `▶ ${current.dataset.title} — ${SITE_NAME}` : pageTitle;
     $$('.track').forEach((t) => {
       const active = t === current;
       t.classList.toggle('current', active);

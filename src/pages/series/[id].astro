@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../../data/site';
 import { fetchAll } from '../../lib/api';
 
 export const prerender = false; // on-demand / serverless, ambil data saat request
@@ -35,7 +36,7 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
 ---
 
 <BaseLayout
-  title={`${meta?.title ?? 'Series'} — vibes·arr`}
+  title={`${meta?.title ?? 'Series'} — ${SITE_NAME}`}
   description={`All episodes of ${meta?.title ?? 'this series'}.`}
   acc="watch"
   page="watchlist"

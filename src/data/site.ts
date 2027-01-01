@@ -1,4 +1,4 @@
-export const SITE_NAME = 'vibes·arr';
+export const SITE_NAME = 'Personal Picks';
 export const SITE_DESCRIPTION =
   'A small collection of my favorite things, updated whenever I fall for something new.';
 

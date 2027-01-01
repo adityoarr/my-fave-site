@@ -1,5 +1,5 @@
 /* ==========================================================
-vibes·arr — personal picks
+Personal Picks
 tema: "ruang dengar malam hari" — hangat, analog, terkuras
 ========================================================== */
 :root{
@@ -54,10 +54,10 @@ ul,ol{list-style:none}
 .site-head{position:sticky;top:0;z-index:70;background:rgba(20,17,15,.84);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .head-in{display:flex;align-items:center;gap:2rem;padding:.85rem 0}
-.brand{font-family:var(--font-d);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;white-space:nowrap}
-.b-dot{color:var(--c-listen)}
+.brand{display:inline-flex;align-items:center;gap:.7rem;font-family:var(--font-d);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;white-space:nowrap}
 .brand small{font-family:var(--font-m);font-weight:400;font-size:.75rem;letter-spacing:.24em;
-  text-transform:uppercase;color:var(--mut);margin-left:.6rem;vertical-align:middle}
+  text-transform:uppercase;color:var(--mut)}
+.brand img{width:32px;height:32px}
 #siteNav{margin-left:auto}
 #siteNav ul{display:flex;gap:1.7rem}
 #siteNav a{font-family:var(--font-m);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;
