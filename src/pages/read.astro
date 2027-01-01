@@ -3,45 +3,57 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Cover from '../components/Cover.astro';
 import Progress from '../components/Progress.astro';
 import Toolbar from '../components/Toolbar.astro';
-import { bookCategories, books, finishedBooks, percent } from '../data/books';
+import { bookCategories, bookCategoryTitle, isFinished, percent, type Book } from '../data/books';
 import { SITE_NAME } from '../data/site';
+import { cachePage, getBooks } from '../lib/api';
 
-const categoryTitle = (id: string) => bookCategories.find((c) => c.id === id)?.title ?? id;
+export const prerender = false; // ambil data saat halaman dibuka, disimpan CDN 5 menit
+
+let books: Book[] = [];
+let failed = false;
+try {
+  books = await getBooks();
+  cachePage(Astro.response.headers);
+} catch (err) {
+  failed = true;
+  console.error('[books] upstream error:', err);
+}
 ---
 
 <BaseLayout
   title={`Read — ${SITE_NAME}`}
-  description="Manga, manhwa, manhua, novel, sampai majalah, lengkap dengan progres bacaku."
+  description="Manga, manhwa, manhua, novels, and magazines, with my reading progress."
   acc="read"
   page="read"
 >
   <section class="p-hero">
     <div class="wrap">
-      <p class="crumb"><a href="/">rak</a> / bacaan</p>
+      <p class="crumb"><a href="/">home</a> / read</p>
       <h1>Read</h1>
       <p class="lead">
-        Manga, manhwa, manhua, novel, sampai majalah. Semua kucatat sampai mana
-        bacanya, biar nggak ada alasan lupa.
+        Manga, manhwa, manhua, novels, and magazines. I track where I left off,
+        so I have no excuse to forget.
       </p>
       <div class="p-stats">
-        <span><b>{books.length}</b> bacaan</span>
-        <span><b>{bookCategories.length}</b> kategori</span>
-        <span><b>{finishedBooks}</b> tamat</span>
-        <span>rekor: 14 bab sekali duduk</span>
+        <span><b>{books.length}</b> titles</span>
+        <span><b>{bookCategories.length}</b> categories</span>
+        <span><b>{books.filter(isFinished).length}</b> finished</span>
       </div>
     </div>
   </section>
 
   <Toolbar
-    placeholder="Cari judul atau penulis"
+    placeholder="Search titles or authors"
     filters={bookCategories.map((c) => ({ value: c.id, label: c.title }))}
     sorts={[
-      { value: 'default', label: 'Urutan rak' },
-      { value: 'title:asc', label: 'Judul A–Z' },
-      { value: 'pct:desc', label: 'Progres terbanyak' },
-      { value: 'pct:asc', label: 'Progres tersedikit' },
+      { value: 'default', label: 'Default' },
+      { value: 'title:asc', label: 'Title A–Z' },
+      { value: 'pct:desc', label: 'Most progress' },
+      { value: 'pct:asc', label: 'Least progress' },
     ]}
   />
+
+  {books.length === 0 && <p class="empty wrap">{failed ? 'Couldn’t load the books. Please try again in a moment.' : 'Nothing here yet.'}</p>}
 
   <div class="r-grid wrap" data-list data-stagger>
     {
@@ -49,12 +61,12 @@ const categoryTitle = (id: string) => bookCategories.find((c) => c.id === id)?.t
         <article class="book rv" data-item data-cat={book.cat} data-title={book.title} data-search={book.author} data-pct={percent(book)}>
           <div class="b-cover">
             <Cover src={book.cover} title={book.title} width={400} height={560} accent="#93d97c" />
-            <span class="b-cat chip read">{categoryTitle(book.cat)}</span>
+            <span class="b-cat chip read">{bookCategoryTitle(book.cat)}</span>
           </div>
           <div class="b-body">
-            <h2 class="b-title"><a class="stretch" href={`/read/${book.slug}`}>{book.title}</a></h2>
-            <span class="b-author">{book.author}</span>
-            <p class="b-note">{book.note}</p>
+            <h2 class="b-title"><a class="stretch" href={`/read/${book.id}`}>{book.title}</a></h2>
+            {book.author && <span class="b-author">{book.author}</span>}
+            {book.note && <p class="b-note">“{book.note}”</p>}
             <Progress book={book} />
           </div>
         </article>

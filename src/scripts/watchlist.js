@@ -7,7 +7,7 @@ const card = (s) => `
      data-title="${esc(s.title)}" data-search="${esc(s.category)}" data-year="${esc(s.year)}">
     <div class="p-cover">
       <img src="${fallbackCover(s.title)}" alt="" width="400" height="600">
-      <span class="p-status api">▶ ${Number(s.episodes) || 0} episode</span>
+      <span class="p-status api">▶ ${Number(s.episodes) || 0} ${Number(s.episodes) === 1 ? 'episode' : 'episodes'}</span>
     </div>
     <div class="p-meta">
       <strong>${esc(s.title)}</strong>
@@ -27,7 +27,7 @@ async function load() {
     const r = await fetch('/api/watchlists');
     if (r.ok) items = await r.json();
   } catch (err) {
-    console.warn('Gagal memuat watchlist dari API.', err);
+    console.warn('Failed to load the watchlist from the API.', err);
   }
 
   series.removeAttribute('data-loading');
@@ -36,9 +36,13 @@ async function load() {
     items.forEach((s) => {
       const list = document.querySelector(`[data-group="${CSS.escape(s.section ?? '')}"] [data-list]`);
       if (list) list.insertAdjacentHTML('beforeend', card(s));
-      else console.warn('Kategori watchlist tidak dikenal, dilewati:', s.category);
+      else console.warn('Unknown watchlist category, skipped:', s.category);
     });
-  } else {
+  }
+  if (!items?.length) {
+    status.querySelector('p').textContent = items
+      ? 'Nothing to watch here yet.'
+      : 'Couldn’t load the list. Please try again in a moment.';
     status.hidden = false;
   }
   collectionChanged();

@@ -1,89 +1,56 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Cover from '../components/Cover.astro';
 import Toolbar from '../components/Toolbar.astro';
-import { watchItems, watchMeta, watchSections, watchStatus } from '../data/watchlist';
+import { watchSections } from '../data/watchlist';
 import { SITE_NAME } from '../data/site';
 ---
 
 <BaseLayout
-  title={`Watchlist — ${SITE_NAME}`}
-  description="Film, anime, series, dan tontonan pendek yang berulang kali kutonton — plus antrean yang nggak pernah menyusut."
+  title={`Watch — ${SITE_NAME}`}
+  description="Films, anime, series, and short clips I keep rewatching, plus a queue that never gets any shorter."
   acc="watch"
   page="watchlist"
 >
   <section class="p-hero">
     <div class="wrap">
-      <p class="crumb"><a href="/">rak</a> / tontonan</p>
-      <h1>Watchlist</h1>
+      <p class="crumb"><a href="/">home</a> / watch</p>
+      <h1>Watch</h1>
       <p class="lead">
-        Film, anime, series, dan tontonan pendek yang berulang kali kutonton —
-        plus antrean yang nggak pernah menyusut.
+        Films, anime, series, and short clips I keep rewatching, plus a queue
+        that never gets any shorter.
       </p>
-      <div class="legend">
-        <span><i class="lg" style="background:var(--c-read)"></i> koleksi pribadi</span>
-        <span><i class="lg" style="background:var(--c-watch)"></i> ada di YouTube</span>
-        <span><i class="lg" style="background:var(--c-games)"></i> bisa ditonton per episode</span>
-        <span><i class="lg" style="background:var(--off)"></i> belum ada file</span>
-      </div>
     </div>
   </section>
 
   <Toolbar
-    placeholder="Cari judul, studio, atau sutradara"
+    placeholder="Search titles"
     filters={watchSections.filter((s) => s.id !== 'adult').map((s) => ({ value: s.id, label: s.title }))}
     sorts={[
-      { value: 'default', label: 'Urutan rak' },
-      { value: 'title:asc', label: 'Judul A–Z' },
-      { value: 'year:desc', label: 'Terbaru' },
-      { value: 'year:asc', label: 'Terlama' },
+      { value: 'default', label: 'Default' },
+      { value: 'title:asc', label: 'Title A–Z' },
+      { value: 'year:desc', label: 'Newest release' },
+      { value: 'year:asc', label: 'Oldest release' },
     ]}
   />
 
   <div id="watchStatus" class="empty wrap" role="alert" hidden>
-    <p>Daftar series gagal dimuat. Judul lain tetap bisa dilihat di bawah.</p>
-    <button id="watchRetry" type="button" class="btn">coba lagi</button>
+    <p></p>
+    <button id="watchRetry" type="button" class="btn">try again</button>
   </div>
 
   {
-    watchSections.map((section) => {
-      const items = watchItems.filter((w) => w.section === section.id);
-      const loading = section.id === 'series';
-      return (
-        <section class="w-sec wrap" data-group={section.id} data-loading={loading ? '' : undefined} hidden={!items.length && !loading}>
-          <div class="sec-head">
-            <h2>{section.title}</h2>
-            <span class="rule"></span>
-            <span class="more" data-group-count>{loading ? 'memuat…' : `${items.length} judul`}</span>
-          </div>
-
-          <div class="w-grid" data-list data-stagger>
-            {loading && <div class="sk-poster skeleton" aria-hidden="true" />}
-            {items.map((item) => (
-              <a
-                class:list={['poster', 'rv', { off: item.status === 'no' }]}
-                href={`/watchlist/${item.slug}`}
-                data-item
-                data-cat={item.section}
-                data-title={item.title}
-                data-search={item.by}
-                data-year={item.year}
-              >
-                <div class="p-cover">
-                  <Cover src={item.cover} title={item.title} width={400} height={600} />
-                  <span class={`p-status ${item.status}`}>{watchStatus[item.status]}</span>
-                </div>
-                <div class="p-meta">
-                  <strong>{item.title}</strong>
-                  <span>{watchMeta(item)}</span>
-                  <p class="p-note">{item.note}</p>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-      );
-    })
+    watchSections.map((section, i) => (
+      <section class="w-sec wrap" data-group={section.id} data-loading={i === 0 ? '' : undefined} hidden={i > 0}>
+        <div class="sec-head">
+          <h2>{section.title}</h2>
+          <span class="rule"></span>
+          <span class="more" data-group-count>loading…</span>
+        </div>
+        <div class="w-grid" data-list>
+          {i === 0 && Array.from({ length: 4 }).map(() => <div class="sk-poster skeleton" aria-hidden="true" />)}
+        </div>
+      </section>
+    ))
   }
 
   <script>

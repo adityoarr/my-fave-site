@@ -2,32 +2,31 @@
 import Cover from './Cover.astro';
 
 interface Props {
-  rack: { href: string; label: string };
+  parent: { href: string; label: string };
   title: string;
   kicker: string;
   cover?: string;
   accent: string;
-  note: string;
+  note?: string;
   facts: { label: string; value: string }[];
-  link?: { href: string; label: string };
   related: { href: string; title: string; sub: string; cover?: string }[];
 }
 
-const { rack, title, kicker, cover, accent, note, facts, link, related } = Astro.props;
+const { parent, title, kicker, cover, accent, note, facts, related } = Astro.props;
 ---
 
 <article class="detail wrap">
   <div class="d-cover">
-    <Cover src={cover} title={title} alt={`Sampul ${title}`} width={400} height={600} accent={accent} eager />
+    <Cover src={cover} title={title} alt={`Cover of ${title}`} width={400} height={600} accent={accent} eager />
   </div>
 
   <div class="d-body">
     <nav class="crumb" aria-label="Breadcrumb">
-      <a href="/">rak</a> / <a href={rack.href}>{rack.label}</a>
+      <a href="/">home</a> / <a href={parent.href}>{parent.label}</a>
     </nav>
     <h1>{title}</h1>
     <p class="d-kicker">{kicker}</p>
-    <blockquote>{note}</blockquote>
+    {note && <blockquote>“{note}”</blockquote>}
 
     <dl class="d-facts">
       {facts.map((f) => (
@@ -41,8 +40,7 @@ const { rack, title, kicker, cover, accent, note, facts, link, related } = Astro
     <slot />
 
     <div class="d-actions">
-      {link && <a class="btn solid" href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>}
-      <a class="btn" href={rack.href}>← kembali ke {rack.label}</a>
+      <a class="btn" href={parent.href}>← back to {parent.label}</a>
     </div>
   </div>
 </article>
@@ -50,7 +48,7 @@ const { rack, title, kicker, cover, accent, note, facts, link, related } = Astro
 {related.length > 0 && (
   <section class="wrap">
     <div class="sec-head">
-      <h2>Masih satu rak</h2>
+      <h2>You might also like</h2>
       <span class="rule"></span>
     </div>
     <div class="w-grid">

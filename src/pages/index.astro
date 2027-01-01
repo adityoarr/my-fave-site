@@ -1,224 +1,155 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cover from '../components/Cover.astro';
-import { books } from '../data/books';
-import { games, totalHours } from '../data/games';
-import { songCovers } from '../data/listen';
-import { LAST_UPDATED, SITE_NAME } from '../data/site';
-import { heronCover, watchItems } from '../data/watchlist';
+import { bookCategoryTitle } from '../data/books';
+import { gameStatus } from '../data/games';
+import { listenCategories } from '../data/listen';
+import { SITE_NAME } from '../data/site';
+import { watchSections } from '../data/watchlist';
+import { cachePage, getBooks, getGames, getSongs, getWatchlists } from '../lib/api';
+import { latestPerCategory, shortDate } from '../lib/recent';
 
-const onePiece = books.find((b) => b.slug === 'one-piece')!;
-const coverOf = (list: { slug: string; cover?: string }[], slug: string) => list.find((x) => x.slug === slug)?.cover;
+export const prerender = false; // ambil data saat halaman dibuka, disimpan CDN 5 menit
 
-const tickerItems = [
-  { label: 'SEDANG DIPUTAR ♫', value: 'KICK BACK — Kenshi Yonezu', className: 'hi-l' },
-  { label: 'LAGI DIBACA ✎', value: `One Piece ch.${onePiece.cur}`, className: 'hi-r' },
-  { label: 'REPLAY TERUS ◈', value: 'Hades II', className: 'hi-g' },
-  { label: 'BARU TAMAT ✦', value: 'Solo Leveling', className: 'hi-r' },
-  { label: 'MOOD MALAM INI: lo-fi + hujan ☂', value: '', className: '' },
-];
+interface RecentItem {
+  menu: 'listen' | 'watch' | 'read' | 'games';
+  href: string;
+  img?: string;
+  title: string;
+  sub: string;
+  chip: string;
+  createdAt: string;
+}
 
-const stickers = [
-  { href: '/listen', img: songCovers.kickBack, title: 'Kick Back', status: 'diputar ♫', color: 'var(--c-listen)' },
-  { href: '/watchlist', img: heronCover, title: 'The Boy and the Heron', status: 'rewatch ▶', color: 'var(--c-watch)' },
-  { href: '/read/one-piece', img: onePiece.cover, title: 'One Piece', status: 'dibaca ✎', color: 'var(--c-read)' },
-];
+// Bila satu menu gagal dimuat (null), menu lain tetap tampil
+const load = async <T,>(name: string, request: Promise<T[]>): Promise<T[] | null> => {
+  try {
+    return await request;
+  } catch (err) {
+    console.error(`[home] ${name} failed:`, err);
+    return null;
+  }
+};
+const [songs, shows, books, games] = await Promise.all([
+  load('songs', getSongs()),
+  load('watchlists', getWatchlists()),
+  load('books', getBooks()),
+  load('games', getGames()),
+]);
+const failed = !songs || !shows || !books || !games;
+if (!failed) cachePage(Astro.response.headers);
+
+const titleOf = (list: { id: string; title: string }[], id: string) => list.find((c) => c.id === id)?.title ?? id;
+
+const recentItems: RecentItem[] = [
+  ...latestPerCategory(songs ?? [], (s) => s.category).map((s) => ({
+    menu: 'listen' as const, href: '/listen', img: s.thumb, title: s.title, sub: s.artist,
+    chip: `Listen · ${titleOf(listenCategories, s.category)}`, createdAt: s.createdAt,
+  })),
+  // 18+ sengaja tidak ditampilkan di halaman depan
+  ...latestPerCategory(shows ?? [], (w) => (w.section === 'adult' ? null : w.section)).map((w) => ({
+    menu: 'watch' as const, href: `/series/${w.id}`, title: w.title,
+    sub: [w.year, w.episodes && `${w.episodes} ${w.episodes === 1 ? 'episode' : 'episodes'}`].filter(Boolean).join(' · '),
+    chip: `Watch · ${titleOf(watchSections, w.section!)}`, createdAt: w.createdAt,
+  })),
+  ...latestPerCategory(books ?? [], (b) => b.cat).map((b) => ({
+    menu: 'read' as const, href: `/read/${b.id}`, img: b.cover, title: b.title, sub: b.author,
+    chip: `Read · ${bookCategoryTitle(b.cat)}`, createdAt: b.createdAt,
+  })),
+  ...latestPerCategory(games ?? [], (g) => g.status).map((g) => ({
+    menu: 'games' as const, href: `/games/${g.id}`, img: g.cover, title: g.title, sub: g.platforms.join(' · '),
+    chip: `Games · ${gameStatus[g.status].filter}`, createdAt: g.createdAt,
+  })),
+].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+// Item terbaru dari tiap menu, untuk teks berjalan dan kartu di bagian atas
+const colors = { listen: 'var(--c-listen)', watch: 'var(--c-watch)', read: 'var(--c-read)', games: 'var(--c-games)' };
+const tickerLabels = {
+  listen: { label: 'LATEST SONG ♫', className: 'hi-l' },
+  watch: { label: 'NEW TO WATCH ▶', className: 'hi-w' },
+  read: { label: 'NEW TO READ ✎', className: 'hi-r' },
+  games: { label: 'LATEST GAME ◈', className: 'hi-g' },
+};
+const highlights = latestPerCategory(recentItems, (r) => r.menu);
+// Kartu mengutamakan item yang punya gambar
+const stickers = [...highlights].sort((a, b) => Number(Boolean(b.img)) - Number(Boolean(a.img))).slice(0, 3);
+
+const count = (list: unknown[] | null, one: string, many: string) =>
+  list ? `${list.length} ${list.length === 1 ? one : many}` : many;
+const visibleShows = shows?.filter((w) => w.section && w.section !== 'adult') ?? null;
+const totalHours = games?.reduce((sum, g) => sum + g.hours, 0) ?? 0;
+const counts = {
+  listen: count(songs, 'song', 'songs'),
+  watch: count(visibleShows, 'to watch', 'to watch'),
+  read: count(books, 'read', 'reads'),
+  games: count(games, 'game', 'games'),
+};
 
 const ledgerItems = [
-  { label: 'lagu pilihan', color: 'var(--c-listen)', count: 'listen' },
-  { label: `${watchItems.length} tontonan`, color: 'var(--c-watch)', count: 'watch', base: watchItems.length },
-  { label: `${books.length} bacaan`, color: 'var(--c-read)' },
-  { label: `${games.length} game`, color: 'var(--c-games)' },
-  { label: `kurasi terakhir: ${LAST_UPDATED}`, color: 'var(--c-home)', className: 'l-upd' },
-];
-
-const recentItems = [
-  {
-    idx: '01',
-    href: '/listen',
-    img: songCovers.kickBack,
-    title: 'KICK BACK',
-    sub: 'Kenshi Yonezu — OP Chainsaw Man',
-    chip: 'Listen · OST Anime',
-    type: 'listen',
-    date: '08 Nov',
-  },
-  {
-    idx: '02',
-    href: '/watchlist',
-    img: heronCover,
-    title: 'The Boy and the Heron',
-    sub: 'Film · Studio Ghibli, 2023',
-    chip: 'Watchlist · Film',
-    type: 'watch',
-    date: '07 Nov',
-  },
-  {
-    idx: '03',
-    href: '/read/one-piece',
-    img: onePiece.cover,
-    title: 'One Piece Vol. 105',
-    sub: 'Eiichiro Oda — akhirnya sampai rak',
-    chip: 'Read · Manga',
-    type: 'read',
-    date: '06 Nov',
-  },
-  {
-    idx: '04',
-    href: '/games/hades-2',
-    img: coverOf(games, 'hades-2'),
-    title: 'Hades II',
-    sub: 'Supergiant Games — 84 jam dan terus',
-    chip: 'Games',
-    type: 'games',
-    date: '05 Nov',
-  },
-  {
-    idx: '05',
-    href: '/listen',
-    img: songCovers.monokrom,
-    title: 'Monokrom',
-    sub: 'Tulus — lagu hujan wajib',
-    chip: 'Listen · Indonesia',
-    type: 'listen',
-    date: '04 Nov',
-  },
-  {
-    idx: '06',
-    href: '/watchlist/frieren',
-    img: coverOf(watchItems, 'frieren'),
-    title: 'Frieren — Eps 28',
-    sub: '“Saat Perayaan” · Madhouse',
-    chip: 'Watchlist · Anime',
-    type: 'watch',
-    date: '03 Nov',
-  },
-  {
-    idx: '07',
-    href: '/read/solo-leveling',
-    img: coverOf(books, 'solo-leveling'),
-    title: 'Solo Leveling',
-    sub: 'Chugong & DUBU — tamat 🎉',
-    chip: 'Read · Manhwa',
-    type: 'read',
-    date: '02 Nov',
-  },
-  {
-    idx: '08',
-    href: '/listen',
-    img: songCovers.bohemian,
-    title: 'Bohemian Rhapsody',
-    sub: 'Queen — klasik tidak pernah salah',
-    chip: 'Listen · Non-Anime',
-    type: 'listen',
-    date: '01 Nov',
-  },
-  {
-    idx: '09',
-    href: '/read/laut-bercerita',
-    img: coverOf(books, 'laut-bercerita'),
-    title: 'Laut Bercerita',
-    sub: 'Leila S. Chudori — nangis di halaman terakhir',
-    chip: 'Read · Novel',
-    type: 'read',
-    date: '30 Okt',
-  },
-  {
-    idx: '10',
-    href: '/games/elden-ring',
-    img: coverOf(games, 'elden-ring'),
-    title: 'Elden Ring: Shadow of the Erdtree',
-    sub: 'Tiga tahun denial, akhirnya tamat',
-    chip: 'Games',
-    type: 'games',
-    date: '28 Okt',
-  },
+  { label: counts.listen, color: colors.listen },
+  { label: counts.watch, color: colors.watch },
+  { label: counts.read, color: colors.read },
+  { label: counts.games, color: colors.games },
+  ...(recentItems.length
+    ? [{ label: `last updated: ${shortDate(recentItems[0].createdAt)}`, color: 'var(--c-home)', className: 'l-upd' }]
+    : []),
 ];
 
 const doors = [
-  {
-    no: 'R-01',
-    href: '/listen',
-    name: 'Listen',
-    count: 'lagu pilihan',
-    live: 'listen',
-    color: 'var(--c-listen)',
-  },
-  {
-    no: 'R-02',
-    href: '/watchlist',
-    name: 'Watchlist',
-    count: `${watchItems.length} tontonan`,
-    live: 'watch',
-    base: watchItems.length,
-    color: 'var(--c-watch)',
-  },
-  {
-    no: 'R-03',
-    href: '/read',
-    name: 'Read',
-    count: `${books.length} bacaan`,
-    color: 'var(--c-read)',
-  },
-  {
-    no: 'R-04',
-    href: '/games',
-    name: 'Games',
-    count: `${games.length} judul · ±${totalHours} jam`,
-    color: 'var(--c-games)',
-  },
+  { href: '/listen', name: 'Listen', count: counts.listen, color: colors.listen },
+  { href: '/watchlist', name: 'Watch', count: counts.watch, color: colors.watch },
+  { href: '/read', name: 'Read', count: counts.read, color: colors.read },
+  { href: '/games', name: 'Games', count: totalHours ? `${counts.games} · ~${totalHours} hours` : counts.games, color: colors.games },
 ];
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <BaseLayout
-  title={`${SITE_NAME} — koleksi favorit pribadi`}
+  title={`${SITE_NAME} — my favorite things`}
   acc="home"
   page="home"
 >
-  <div class="ticker">
-    <div class="tick-track">
-      {
-        Array.from({ length: 2 }).map((_, halfIndex) => (
-          <div class="half" aria-hidden={halfIndex === 1 ? 'true' : undefined}>
-            {
-              tickerItems.map((item) => (
-                <span>
-                  <b class={item.className}>{item.label}</b>
-                  {item.value ? ` ${item.value}` : ''}
-                </span>
-              ))
-            }
+  {highlights.length > 0 && (
+    <div class="ticker">
+      <div class="tick-track">
+        {/* jumlah salinan harus genap agar putarannya mulus */}
+        {[0, 1, 2, 3, 4, 5].map((copy) => (
+          <div class="half" aria-hidden={copy > 0 ? 'true' : undefined}>
+            {highlights.map((item) => (
+              <span>
+                <b class={tickerLabels[item.menu].className}>{tickerLabels[item.menu].label}</b> {item.title}
+              </span>
+            ))}
           </div>
-        ))
-      }
+        ))}
+      </div>
     </div>
-  </div>
+  )}
 
   <section class="mast wrap">
     <div>
       <p class="kicker rv">
         <span class="live-dot"></span>
-        Katalog pribadi, dipilih manual
+        Things I keep coming back to
       </p>
 
       <h1 class="mast-title rv">
-        Satu rak berisi{' '}
-        <span id="flipWord" class="flip" style="color: var(--c-listen)">lagu</span>{' '}
-        favoritku.
+        All my favorite{' '}
+        <span id="flipWord" class="flip" style="color: var(--c-listen)">songs</span>,{' '}
+        in one place.
       </h1>
 
       <p class="mast-sub rv">
-        Kumpulan hal-hal kecil yang bikin betah: trek yang kuputar ulang, film
-        yang bikin susah move on, sampai manga yang kutunggu tiap minggu.
-        Semua dipilih manual — <em>nggak ada algoritma di sini</em>.
+        Songs I play on repeat, films I can’t get over, and manga I wait for
+        every week. I picked everything here myself — <em>no algorithms involved</em>.
       </p>
 
       <div class="mast-links rv">
         <a class="arrow-link" href="/listen" style="--alc: var(--c-listen)">
-          buka rak dengerin <span>→</span>
+          start listening <span>→</span>
         </a>
         <a class="arrow-link" href="/watchlist" style="--alc: var(--c-watch)">
-          lihat watchlist <span>→</span>
+          see what I watch <span>→</span>
         </a>
       </div>
     </div>
@@ -226,11 +157,11 @@ const doors = [
     <div class="stack rv" data-stagger>
       {
         stickers.map((sticker) => (
-          <a class="sticker" href={sticker.href} style={`--stc:${sticker.color}`}>
+          <a class="sticker" href={sticker.href} style={`--stc:${colors[sticker.menu]}`}>
             <Cover src={sticker.img} title={sticker.title} width={300} height={300} eager />
             <span class="cap">
               <b>{sticker.title}</b>
-              <span>{sticker.status}</span>
+              <span>{sticker.menu}</span>
             </span>
           </a>
         ))
@@ -243,7 +174,7 @@ const doors = [
       ledgerItems.map((item) => (
         <span class={item.className}>
           <i class="ldot" style={`background:${item.color}`}></i>
-          <span data-count={item.count} data-base={item.base}>{item.label}</span>
+          <span>{item.label}</span>
         </span>
       ))
     }
@@ -251,23 +182,26 @@ const doors = [
 
   <section>
     <div class="sec-head wrap">
-      <h2>Baru Ditambahkan</h2>
+      <h2>Recently Added</h2>
       <span class="rule"></span>
-      <a class="more" href="#rak">rak lengkap ↓</a>
+      <a class="more" href="#explore">see everything ↓</a>
     </div>
 
+    {recentItems.length === 0 && (
+      <p class="empty wrap">{failed ? 'Couldn’t load the latest picks. Please try again in a moment.' : 'Nothing here yet.'}</p>
+    )}
     <div class="recent wrap" data-stagger>
       {
-        recentItems.map((item) => (
-          <a class={`row rv ${item.type}`} href={item.href}>
-            <span class="idx">{item.idx}</span>
+        recentItems.map((item, i) => (
+          <a class={`row rv ${item.menu}`} href={item.href}>
+            <span class="idx">{pad(i + 1)}</span>
             <Cover src={item.img} title={item.title} width={54} height={54} />
             <span class="t">
               <strong>{item.title}</strong>
               <span>{item.sub}</span>
             </span>
-            <span class={`chip ${item.type}`}>{item.chip}</span>
-            <time>{item.date}</time>
+            <span class={`chip ${item.menu}`}>{item.chip}</span>
+            <time datetime={item.createdAt}>{shortDate(item.createdAt)}</time>
             <span class="go">→</span>
           </a>
         ))
@@ -275,19 +209,19 @@ const doors = [
     </div>
   </section>
 
-  <section id="rak" class="wrap">
+  <section id="explore" class="wrap">
     <div class="sec-head">
-      <h2>Buka per Rak</h2>
+      <h2>Explore the Collection</h2>
       <span class="rule"></span>
     </div>
 
-    <nav class="doors" aria-label="Daftar rak" data-stagger>
+    <nav class="doors" aria-label="Categories" data-stagger>
       {
-        doors.map((door) => (
+        doors.map((door, i) => (
           <a class="door rv" href={door.href} style={`--dc:${door.color}`}>
-            <span class="d-no">{door.no}</span>
+            <span class="d-no">{pad(i + 1)}</span>
             <span class="d-name">{door.name}</span>
-            <span class="d-count" data-count={door.live} data-base={door.base}>{door.count}</span>
+            <span class="d-count">{door.count}</span>
             <span class="d-go">→</span>
           </a>
         ))
@@ -297,14 +231,11 @@ const doors = [
 
   <aside class="note wrap rv">
     <p>
-      “Cara kurasinya sederhana: kalau sebuah judul kuputar, kutonton, atau
-      kumainkan lebih dari tiga kali tanpa disuruh — otomatis masuk rak.
-      Nggak ada syarat lain.”
+      “My rule is simple: if I’ve played, watched, or read something more than
+      three times without being told to, it belongs here. The rest is a queue
+      I keep promising myself I’ll get to.”
     </p>
-    <p class="sig">— pemilik rak, ditulis sambil hujan-hujanan ☕</p>
+    <p class="sig">— arr, written on a rainy day ☕</p>
   </aside>
 
-  <script>
-    import '../scripts/home.js';
-  </script>
 </BaseLayout>

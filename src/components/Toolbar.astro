@@ -5,10 +5,11 @@ interface Props {
   /** value: "default" atau "<atribut data>:<asc|desc>" */
   sorts: { value: string; label: string }[];
   placeholder: string;
+  /** Bentuk tunggal; akhiran -s ditambahkan otomatis. */
   unit?: string;
 }
 
-const { filters, sorts, placeholder, unit = 'judul' } = Astro.props;
+const { filters, sorts, placeholder, unit = 'title' } = Astro.props;
 ---
 
 <div class="toolbar wrap" data-toolbar data-unit={unit}>
@@ -19,16 +20,16 @@ const { filters, sorts, placeholder, unit = 'judul' } = Astro.props;
       <input type="search" data-search-input placeholder={placeholder} autocomplete="off" />
     </label>
     <label class="tb-sort">
-      <span>Urutkan</span>
+      <span>Sort by</span>
       <select data-sort-input>
         {sorts.map((s) => <option value={s.value}>{s.label}</option>)}
       </select>
     </label>
   </div>
 
-  <div class="filters" role="group" aria-label="Filter kategori">
+  <div class="filters" role="group" aria-label="Filter by category">
     {
-      [{ value: 'all', label: 'Semua' }, ...filters].map((f, i) => (
+      [{ value: 'all', label: 'All' }, ...filters].map((f, i) => (
         <button type="button" class:list={['fbtn', { on: i === 0 }]} data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
           {f.label}
         </button>
@@ -40,6 +41,6 @@ const { filters, sorts, placeholder, unit = 'judul' } = Astro.props;
 </div>
 
 <div class="empty wrap" data-no-result hidden>
-  <p>Nggak ada yang cocok di rak ini.</p>
-  <button type="button" class="btn" data-reset>hapus pencarian & filter</button>
+  <p>Nothing found. Try another search or filter.</p>
+  <button type="button" class="btn" data-reset>clear search & filters</button>
 </div>

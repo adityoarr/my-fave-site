@@ -26,7 +26,7 @@ const isActive = (href: string) =>
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,7 +38,7 @@ const isActive = (href: string) =>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -60,7 +60,7 @@ const isActive = (href: string) =>
   </head>
 
   <body data-acc={acc} data-page={page}>
-    <a class="skip" href="#konten">Langsung ke konten</a>
+    <a class="skip" href="#content">Skip to content</a>
     <div class="bg-glow"></div>
     <div class="bg-dots"></div>
     <div class="noise"></div>
@@ -69,12 +69,12 @@ const isActive = (href: string) =>
       <div class="wrap head-in">
         <a class="brand" href="/">vibes<span class="b-dot">·</span>arr <small>personal picks</small></a>
 
-        <button id="navBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Buka menu">
+        <button id="navBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
           <span></span>
           <span></span>
         </button>
 
-        <nav id="siteNav" aria-label="Navigasi utama">
+        <nav id="siteNav" aria-label="Main navigation">
           <ul>
             {
               navItems.map((item) => (
@@ -96,7 +96,7 @@ const isActive = (href: string) =>
       </div>
     </header>
 
-    <main id="konten" tabindex="-1">
+    <main id="content" tabindex="-1">
       <slot />
     </main>
 
@@ -108,7 +108,7 @@ const isActive = (href: string) =>
         </div>
 
         <div>
-          <h2>Navigasi</h2>
+          <h2>Explore</h2>
           <ul class="f-links">
             {navItems.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           </ul>
@@ -117,7 +117,7 @@ const isActive = (href: string) =>
         {
           socials.length > 0 && (
             <div>
-              <h2>Aku juga di</h2>
+              <h2>Find me on</h2>
               <ul class="f-links">
                 {socials.map((item) => (
                   <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} ↗</a></li>
@@ -129,9 +129,9 @@ const isActive = (href: string) =>
       </div>
 
       <div class="wrap foot-bot">
-        <span>© <span id="y">2026</span> {SITE_NAME} — dibuat manual, bukan template</span>
-        <button type="button" class="wip-open" data-open-dialog="wipModal">🚧 masih dikerjakan</button>
-        <span>dirakit dengan <b class="heart">♥</b> + kopi</span>
+        <span>© <span id="y">2026</span> {SITE_NAME} — built by hand, not from a template</span>
+        <button type="button" class="wip-open" data-open-dialog="wipModal">🚧 work in progress</button>
+        <span>made with <b class="heart">♥</b> + coffee</span>
       </div>
     </footer>
 

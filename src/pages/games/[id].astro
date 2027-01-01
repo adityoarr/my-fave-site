@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemDetail from '../../components/ItemDetail.astro';
+import { gameStatus, hoursLabel, ratingLabel, type Game } from '../../data/games';
+import { SITE_NAME } from '../../data/site';
+import { ApiError, cachePage, getGame, getGames } from '../../lib/api';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+let game: Game | null = null;
+let related: Game[] = [];
+let message = '';
+try {
+  game = await getGame(id);
+  const others = (await getGames()).filter((o) => o.id !== id);
+  const same = (o: Game) => Number(o.status === game!.status);
+  related = others.sort((a, b) => same(b) - same(a)).slice(0, 5);
+  cachePage(Astro.response.headers);
+} catch (err) {
+  const missing = err instanceof ApiError && (err.status === 404 || err.status === 400);
+  if (!game) {
+    Astro.response.status = missing ? 404 : 502;
+    message = missing ? 'This page doesn’t exist.' : 'Couldn’t load this page. Please try again in a moment.';
+  }
+  if (!missing) console.error('[games] upstream error:', err);
+}
+---
+
+<BaseLayout title={`${game?.title ?? 'Not found'} — ${SITE_NAME}`} description={game ? [game.title, game.note].filter(Boolean).join('. ') : undefined} acc="games" page="detail">
+  {game ? (
+    <ItemDetail
+      parent={{ href: '/games', label: 'games' }}
+      title={game.title}
+      kicker={game.platforms.join(' · ')}
+      cover={game.cover}
+      accent="#ffd166"
+      note={game.note}
+      facts={[
+        { label: 'Status', value: gameStatus[game.status].label },
+        { label: 'Playtime', value: hoursLabel(game) },
+        { label: 'Rating', value: ratingLabel(game) },
+      ]}
+      related={related.map((r) => ({ href: `/games/${r.id}`, title: r.title, sub: gameStatus[r.status].label, cover: r.cover }))}
+    >
+    </ItemDetail>
+  ) : (
+    <div class="empty wrap">
+      <p>{message}</p>
+      <a class="btn" href="/games">← back to games</a>
+    </div>
+  )}
+</BaseLayout>

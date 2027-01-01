@@ -154,7 +154,7 @@ ul,ol{list-style:none}
 .chip.listen{color:var(--c-listen)} .chip.watch{color:var(--c-watch)}
 .chip.read{color:var(--c-read)}     .chip.games{color:var(--c-games)}
 
-/* ---------- pintu rak ---------- */
+/* ---------- pintu kategori ---------- */
 .doors{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .door{display:grid;grid-template-columns:3.4rem 1fr auto auto;align-items:center;gap:1.5rem;
   padding:1.3rem .6rem;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
@@ -273,12 +273,10 @@ body.has-nowbar{padding-bottom:120px}
 .p-status{position:absolute;top:.7rem;left:.7rem;z-index:2;font-family:var(--font-m);font-size:.75rem;
   letter-spacing:.1em;text-transform:uppercase;padding:.35em .85em;border-radius:999px;
   background:rgba(13,10,9,.82);backdrop-filter:blur(4px);border:1px solid currentColor}
-.p-status.api{color:var(--c-games)} .p-status.ok{color:var(--c-read)} .p-status.yt{color:var(--c-watch)} .p-status.no{color:var(--off)}
+.p-status.api{color:var(--c-games)}
 .p-meta{padding:.95rem 1rem 1.05rem}
 .p-meta strong{display:block;font-size:.96rem}
 .p-meta span{font-size:.8rem;color:var(--mut)}
-.p-note{font-size:.8rem;color:var(--mut);font-style:italic;margin-top:.35rem}
-.poster.off img{filter:grayscale(.75) brightness(.7)}
 
 /* modal player */
 .modal{position:fixed;inset:0;z-index:100;width:100%;height:100%;max-width:none;max-height:none;
@@ -315,11 +313,6 @@ body:has(.modal[open]){overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .6s ease}
 .progress.done .prog i{background:var(--c-games)}
 .b-meta{display:flex;justify-content:space-between;font-family:var(--font-m);font-size:.75rem;color:var(--mut)}
-.b-actions{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.2rem}
-.b-add{font-family:var(--font-m);font-size:.75rem;padding:.45em 1em;border:1px solid var(--acc);
-  color:var(--acc);border-radius:999px;transition:.25s}
-.b-add:hover:not(:disabled){background:var(--acc);color:var(--dark)}
-.b-add:disabled{border-color:var(--line);color:var(--mut);cursor:default}
 .b-flag{font-family:var(--font-m);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .b-flag.done-f{color:var(--c-games)}
 
@@ -336,10 +329,10 @@ body:has(.modal[open]){overflow:hidden}
 .g-top strong{font-size:1.02rem;line-height:1.25}
 .st{font-family:var(--font-m);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;
   padding:.35em .85em;border-radius:999px;white-space:nowrap;flex-shrink:0}
-.st-play{background:var(--c-listen);color:var(--dark);font-weight:700}
-.st-done{background:var(--c-read);color:var(--dark);font-weight:700}
-.st-back{border:1px solid var(--c-watch);color:var(--c-watch)}
-.st-drop{border:1px solid #57504a;color:var(--off)}
+.st-playing{background:var(--c-listen);color:var(--dark);font-weight:700}
+.st-finished{background:var(--c-read);color:var(--dark);font-weight:700}
+.st-backlog{border:1px solid var(--c-watch);color:var(--c-watch)}
+.st-dropped{border:1px solid #57504a;color:var(--off)}
 .g-plat{display:flex;gap:.4rem;flex-wrap:wrap}
 .g-plat span{font-family:var(--font-m);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
   padding:.3em .75em;background:rgba(255,255,255,.06);border-radius:5px;color:var(--mut)}
@@ -416,7 +409,6 @@ main:focus{outline:none}
 /* ---------- pelengkap kartu ---------- */
 .book{position:relative}
 .stretch::after{content:'';position:absolute;inset:0;z-index:1;border-radius:12px}
-.b-add{position:relative;z-index:2;min-height:36px}
 .b-title{font-weight:600;line-height:1.3}
 .progress{margin-top:auto;padding-top:.5rem;display:flex;flex-direction:column;gap:.45rem}
 .g-body .st{align-self:flex-start}
@@ -473,8 +465,12 @@ main:focus{outline:none}
   .stack{display:flex;gap:1.1rem;min-height:0;overflow-x:auto;padding:1rem .2rem}
   .sticker{position:static;flex:0 0 180px}
   .sticker:nth-child(even){transform:rotate(3deg)}
-  .row{grid-template-columns:2rem 46px 1fr 1.4rem}
-  .row .chip,.row time{display:none}
+  .row{grid-template-columns:2rem 46px minmax(0,1fr) 1.4rem}
+  .row{row-gap:.45rem}
+  .row .idx,.row img,.row .go{grid-row:1/3}
+  .row .chip{grid-column:3;grid-row:2;justify-self:start}
+  .row .go{grid-column:4}
+  .row time{display:none}
   .track{grid-template-columns:1.4rem 34px 42px minmax(0,1fr) auto}
   .t-status{display:none}
   .nb-in{grid-template-columns:minmax(0,1fr) auto;gap:.7rem}

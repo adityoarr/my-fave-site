@@ -1,14 +1,11 @@
 export const SITE_NAME = 'vibes·arr';
 export const SITE_DESCRIPTION =
-  'Arsip kecil hal-hal favorit. Dikurasi manual, diperbarui tiap lagi jatuh cinta sama sesuatu yang baru.';
-
-/** Tanggal kurasi terakhir, dipakai di halaman depan. */
-export const LAST_UPDATED = '9 Nov 2026';
+  'A small collection of my favorite things, updated whenever I fall for something new.';
 
 export const navItems = [
   { href: '/', label: 'Home', color: 'var(--c-home)' },
   { href: '/listen', label: 'Listen', color: 'var(--c-listen)' },
-  { href: '/watchlist', label: 'Watchlist', color: 'var(--c-watch)' },
+  { href: '/watchlist', label: 'Watch', color: 'var(--c-watch)' },
   { href: '/read', label: 'Read', color: 'var(--c-read)' },
   { href: '/games', label: 'Games', color: 'var(--c-games)' },
 ];

@@ -27,9 +27,11 @@ export function initCollection() {
     const y = b.dataset[key] ?? '';
     // Item tanpa nilai selalu di akhir
     if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
-    const diff = isNaN(x) || isNaN(y) ? x.localeCompare(y, 'id', { numeric: true }) : x - y;
+    const diff = isNaN(x) || isNaN(y) ? x.localeCompare(y, 'en', { numeric: true }) : x - y;
     return (dir === 'desc' ? -diff : diff) || a.dataset.order - b.dataset.order;
   };
+
+  const total = (n) => `${n} ${bar.dataset.unit}${n === 1 ? '' : 's'}`;
 
   function apply() {
     const words = normalize(search.value).split(/\s+/).filter(Boolean);
@@ -56,13 +58,13 @@ export function initCollection() {
       loading ||= waiting;
       group.hidden = !visible && !waiting;
       const count = $('[data-group-count]', group);
-      if (count) count.textContent = waiting ? 'memuat…' : `${visible} ${bar.dataset.unit}`;
+      if (count) count.textContent = waiting ? 'loading…' : total(visible);
     });
 
     const shown = items.filter((i) => !i.hidden).length;
     countEl.textContent = loading && !shown ? '' : shown === items.length
-      ? `${shown} ${bar.dataset.unit}`
-      : `${shown} dari ${items.length} ${bar.dataset.unit}`;
+      ? total(shown)
+      : `${shown} of ${total(items.length)}`;
     // Saat belum ada item sama sekali, pesan status halaman yang berbicara
     noResult.hidden = loading || shown > 0 || items.length === 0;
   }

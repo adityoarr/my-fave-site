@@ -28,11 +28,11 @@ function trackItem(v) {
 
   li.innerHTML = `
     <span class="t-idx" aria-hidden="true"></span>
-    <button type="button" class="t-play" aria-label="Putar ${esc(v.title)}">▶</button>
+    <button type="button" class="t-play" aria-label="Play ${esc(v.title)}">▶</button>
     <img src="${esc(v.thumb)}" alt="" width="44" height="44" loading="lazy" decoding="async">
     <div class="t-info"><strong title="${esc(v.title)}">${esc(v.title)}</strong>${artist}</div>
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="t-status ${local ? 'ok' : 'yt'}">● ${local ? 'audio lokal' : 'via YouTube'}</span>`;
+    <span class="t-status ${local ? 'ok' : 'yt'}">● ${local ? 'local audio' : 'via YouTube'}</span>`;
   const img = $('img', li);
   img.addEventListener('error', () => { img.src = fallbackCover(v.title, 90, 90, '#ff8a5c'); }, { once: true });
   return li;
@@ -50,7 +50,7 @@ async function loadTracks() {
     const r = await fetch('/api/yt-fave');
     if (r.ok) tracks = await r.json();
   } catch (err) {
-    console.warn('Gagal memuat lagu.', err);
+    console.warn('Failed to load songs.', err);
   }
 
   groups.forEach((g) => g.removeAttribute('data-loading'));
@@ -62,8 +62,8 @@ async function loadTracks() {
   }
   if (!Array.isArray(tracks) || !tracks.length) {
     $('p', status).textContent = tracks
-      ? 'Belum ada lagu di rak ini.'
-      : 'Daftar lagu gagal dimuat. Coba lagi sebentar lagi, ya.';
+      ? 'No songs here yet.'
+      : 'Couldn’t load the songs. Please try again in a moment.';
     status.hidden = false;
   }
   collectionChanged();
@@ -96,7 +96,7 @@ function initPlayer() {
   function setPlaying(on) {
     playing = on;
     playBtn.textContent = on ? '❚❚' : '▶';
-    playBtn.setAttribute('aria-label', on ? 'Jeda' : 'Putar');
+    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     bar.classList.toggle('playing', on);
     document.title = on && current ? `▶ ${current.dataset.title} — vibes·arr` : pageTitle;
     $$('.track').forEach((t) => {
@@ -105,7 +105,7 @@ function initPlayer() {
       t.classList.toggle('playing', active && on);
       const b = $('.t-play', t);
       b.textContent = active && on ? '❚❚' : '▶';
-      b.setAttribute('aria-label', `${active && on ? 'Jeda' : 'Putar'} ${t.dataset.title}`);
+      b.setAttribute('aria-label', `${active && on ? 'Pause' : 'Play'} ${t.dataset.title}`);
     });
   }
 
@@ -115,7 +115,7 @@ function initPlayer() {
     const ratio = dur > 0 ? cur / dur : 0;
     seek.value = String(Math.round(ratio * 1000));
     seek.style.setProperty('--p', `${ratio * 100}%`);
-    seek.setAttribute('aria-valuetext', `${fmt(cur)} dari ${fmt(dur)}`);
+    seek.setAttribute('aria-valuetext', `${fmt(cur)} of ${fmt(dur)}`);
     curEl.textContent = fmt(cur);
   }
 
@@ -132,7 +132,7 @@ function initPlayer() {
     failures += 1;
     setPlaying(false);
     if (failures < visible().length) step(1);
-    else artist.textContent = 'Lagu ini tidak bisa diputar.';
+    else artist.textContent = 'This song can’t be played.';
   }
 
   /** Memuat API YouTube sekali saja, saat lagu YouTube pertama diputar. */
@@ -186,14 +186,14 @@ function initPlayer() {
     if (!videoWrap.classList.contains('show')) showVideo(false);
     try {
       if (!yt) {
-        artist.textContent = 'memuat player YouTube…';
+        artist.textContent = 'loading the YouTube player…';
         await loadYt();
       }
       if (current !== track) return; // pengguna sudah pindah lagu
       artist.textContent = track.dataset.artist;
       yt.loadVideoById(track.dataset.yt);
     } catch {
-      if (current === track) artist.textContent = 'Player YouTube gagal dimuat. Cek koneksi atau pemblokir iklan.';
+      if (current === track) artist.textContent = 'Couldn’t load the YouTube player. Check your connection or ad blocker.';
     }
   }
 

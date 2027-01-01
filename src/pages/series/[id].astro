@@ -1,42 +1,25 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fetchAll } from '../../lib/api';
 
 export const prerender = false; // on-demand / serverless, ambil data saat request
 
 const id = Astro.params.id ?? '';
-const API = 'https://api.adityoarr.com/yt-fave/v1';
 
 const embedOk = (ep: any) =>
   !!ep?.embedLink && ep.embedLink !== 'https://-' && /^https?:\/\//.test(ep.embedLink);
-
-async function fetchAllPages(base: string) {
-  const all: any[] = [];
-  let page = 0;
-  let last = false;
-  while (!last && page < 20) {
-    const res = await fetch(`${base}?page=${page}&size=100`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) throw new Error(`Upstream ${res.status}`);
-    const json = await res.json();
-    all.push(...(json?.data?.content ?? []));
-    last = json?.data?.last ?? true;
-    page++;
-  }
-  return all;
-}
 
 let episodes: any[] = [];
 let meta: { title: string; category: string; year: number | null } | null = null;
 let loadError = '';
 
 if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
-  loadError = 'ID series tidak valid.';
+  loadError = 'This series link isn’t valid.';
 } else {
   try {
     const [details, lists] = await Promise.all([
-      fetchAllPages(`${API}/watchlists/${id}/details`),
-      fetchAllPages(`${API}/watchlists`),
+      fetchAll(`/watchlists/${id}/details`),
+      fetchAll('/watchlists'),
     ]);
     const found = lists.find((w) => String(w.id) === String(id));
     meta = found ? { title: found.title, category: found.category, year: found.year } : null;
@@ -46,14 +29,14 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
       .filter((d) => d && d.id != null)
       .sort((a, b) => (Number(b.episode) || 0) - (Number(a.episode) || 0));
   } catch (e) {
-    loadError = 'Gagal memuat data episode dari API.';
+    loadError = 'Couldn’t load the episodes. Please try again later.';
   }
 }
 ---
 
 <BaseLayout
   title={`${meta?.title ?? 'Series'} — vibes·arr`}
-  description={`Daftar episode ${meta?.title ?? 'series pilihan'}.`}
+  description={`All episodes of ${meta?.title ?? 'this series'}.`}
   acc="watch"
   page="watchlist"
 >
@@ -82,13 +65,13 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
 
   <section class="p-hero">
     <div class="wrap">
-      <p class="crumb"><a href="/">rak</a> / <a href="/watchlist">watchlist</a> / series</p>
+      <p class="crumb"><a href="/">home</a> / <a href="/watchlist">watch</a> / series</p>
       <h1 style="font-size:clamp(2.2rem,6vw,4rem)">{meta?.title ?? 'Series'}</h1>
 
       {meta && <p class="lead">{meta.year ?? '—'}</p>}
 
       <div class="p-stats">
-        <span><b>{episodes.length}</b> episode</span>
+        <span><b>{episodes.length}</b> {episodes.length === 1 ? 'episode' : 'episodes'}</span>
       </div>
     </div>
   </section>
@@ -97,7 +80,7 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
     {loadError ? (
       <p class="empty">{loadError}</p>
     ) : episodes.length === 0 ? (
-      <p class="empty">belum ada episode untuk series ini.</p>
+      <p class="empty">No episodes here yet.</p>
     ) : (
       <div class="ep-list" data-stagger>
         {episodes.map((ep) => (
@@ -115,9 +98,9 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
             <span class="ep-src">{ep.source ?? '—'}</span>
             <span
               class="ep-act"
-              title={embedOk(ep) ? 'Putar embed' : 'Buka tautan asli di tab baru'}
+              title={embedOk(ep) ? 'Play here' : 'Open the original link in a new tab'}
             >
-              {embedOk(ep) ? '▶ putar' : '↗ buka'}
+              {embedOk(ep) ? '▶ play' : '↗ open'}
             </span>
           </button>
         ))}
@@ -135,12 +118,12 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
           src="about:blank"
           allow="autoplay; encrypted-media; picture-in-picture"
           allowfullscreen
-          title="player episode"
+          title="Episode player"
         ></iframe>
       </div>
       <div class="m-bar">
         <strong id="epModalTitle" class="m-title">—</strong>
-        <button class="m-close" type="button" data-close>✕ tutup</button>
+        <button class="m-close" type="button" data-close>✕ close</button>
       </div>
     </div>
   </dialog>

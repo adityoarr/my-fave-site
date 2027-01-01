@@ -2,50 +2,66 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cover from '../components/Cover.astro';
 import Toolbar from '../components/Toolbar.astro';
-import { games, gameStatus, hoursLabel, ratingLabel, totalHours } from '../data/games';
+import { gameStatus, hoursLabel, ratingLabel, type Game } from '../data/games';
 import { SITE_NAME } from '../data/site';
+import { cachePage, getGames } from '../lib/api';
+
+export const prerender = false; // ambil data saat halaman dibuka, disimpan CDN 5 menit
+
+let games: Game[] = [];
+let failed = false;
+try {
+  games = await getGames();
+  cachePage(Astro.response.headers);
+} catch (err) {
+  failed = true;
+  console.error('[games] upstream error:', err);
+}
+const totalHours = games.reduce((sum, g) => sum + g.hours, 0);
 ---
 
 <BaseLayout
   title={`Games — ${SITE_NAME}`}
-  description="Semua genre campur aduk, dari roguelike sampai farming simulator. Yang penting bikin lupa waktu."
+  description="A mix of everything, from roguelikes to farming sims. If it makes me lose track of time, it’s in."
   acc="games"
   page="games"
 >
   <section class="p-hero">
     <div class="wrap">
-      <p class="crumb"><a href="/">rak</a> / mainan</p>
+      <p class="crumb"><a href="/">home</a> / games</p>
       <h1>Games</h1>
       <p class="lead">
-        Semua genre campur aduk, dari roguelike sampai farming simulator. Yang
-        penting bikin lupa waktu.
+        A mix of everything, from roguelikes to farming sims. If it makes me
+        lose track of time, it’s in.
       </p>
       <div class="p-stats">
-        <span><b>{games.length}</b> judul</span>
-        <span><b>±{totalHours}</b> jam total</span>
-        <span><b>{games.filter((g) => g.status === 'done').length}</b> tamat</span>
-        <span>prinsip: backlog ≠ kegagalan</span>
+        <span><b>{games.length}</b> games</span>
+        <span><b>~{totalHours}</b> hours total</span>
+        <span><b>{games.filter((g) => g.status === 'finished').length}</b> finished</span>
+        <span>motto: a backlog is not a failure</span>
       </div>
     </div>
   </section>
 
   <Toolbar
-    placeholder="Cari judul atau platform"
+    placeholder="Search titles or platforms"
     filters={Object.entries(gameStatus).map(([value, s]) => ({ value, label: s.filter }))}
     sorts={[
-      { value: 'default', label: 'Urutan rak' },
-      { value: 'title:asc', label: 'Judul A–Z' },
-      { value: 'hours:desc', label: 'Paling lama dimainkan' },
-      { value: 'rating:desc', label: 'Nilai tertinggi' },
+      { value: 'default', label: 'Default' },
+      { value: 'title:asc', label: 'Title A–Z' },
+      { value: 'hours:desc', label: 'Most played' },
+      { value: 'rating:desc', label: 'Highest rated' },
     ]}
   />
+
+  {games.length === 0 && <p class="empty wrap">{failed ? 'Couldn’t load the games. Please try again in a moment.' : 'Nothing here yet.'}</p>}
 
   <div class="g-grid wrap" data-list data-stagger>
     {
       games.map((game) => (
         <a
           class="game rv"
-          href={`/games/${game.slug}`}
+          href={`/games/${game.id}`}
           data-item
           data-cat={game.status}
           data-title={game.title}
@@ -61,12 +77,12 @@ import { SITE_NAME } from '../data/site';
             <strong class="g-title">{game.title}</strong>
             <div class="g-plat">{game.platforms.map((p) => <span>{p}</span>)}</div>
             <p class="g-stat"><b>{hoursLabel(game)}</b> · {ratingLabel(game)}</p>
-            <p class="g-note">{game.note}</p>
+            {game.note && <p class="g-note">“{game.note}”</p>}
           </div>
         </a>
       ))
     }
   </div>
 
-  <p class="fine wrap">* jam main berdasarkan ingatan dan rasa bersalah. Angka mungkin tidak akurat.</p>
+  {games.length > 0 && <p class="fine wrap">* hours are based on memory and guilt. Accuracy not guaranteed.</p>}
 </BaseLayout>

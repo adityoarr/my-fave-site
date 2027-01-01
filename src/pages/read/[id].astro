@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemDetail from '../../components/ItemDetail.astro';
+import Progress from '../../components/Progress.astro';
+import { bookCategoryTitle, type Book } from '../../data/books';
+import { SITE_NAME } from '../../data/site';
+import { ApiError, cachePage, getBook, getBooks } from '../../lib/api';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+let book: Book | null = null;
+let related: Book[] = [];
+let message = '';
+try {
+  book = await getBook(id);
+  const others = (await getBooks()).filter((o) => o.id !== id);
+  const same = (o: Book) => Number(o.cat === book!.cat);
+  related = others.sort((a, b) => same(b) - same(a)).slice(0, 5);
+  cachePage(Astro.response.headers);
+} catch (err) {
+  const missing = err instanceof ApiError && (err.status === 404 || err.status === 400);
+  if (!book) {
+    Astro.response.status = missing ? 404 : 502;
+    message = missing ? 'This page doesn’t exist.' : 'Couldn’t load this page. Please try again in a moment.';
+  }
+  if (!missing) console.error('[read] upstream error:', err);
+}
+---
+
+<BaseLayout title={`${book?.title ?? 'Not found'} — ${SITE_NAME}`} description={book ? [book.title, book.note].filter(Boolean).join('. ') : undefined} acc="read" page="detail">
+  {book ? (
+    <ItemDetail
+      parent={{ href: '/read', label: 'read' }}
+      title={book.title}
+      kicker={book.author}
+      cover={book.cover}
+      accent="#93d97c"
+      note={book.note}
+      facts={[
+        { label: 'Category', value: bookCategoryTitle(book.cat) },
+        ...(book.max !== null ? [{ label: book.unit === 'chapter' ? 'Total chapters' : 'Total pages', value: String(book.max) }] : []),
+      ]}
+      related={related.map((r) => ({ href: `/read/${r.id}`, title: r.title, sub: r.author, cover: r.cover }))}
+    >
+      <Progress book={book} />
+    </ItemDetail>
+  ) : (
+    <div class="empty wrap">
+      <p>{message}</p>
+      <a class="btn" href="/read">← back to read</a>
+    </div>
+  )}
+</BaseLayout>
