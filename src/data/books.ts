@@ -10,6 +10,8 @@ export interface Book {
   max: number | null;
   flag: string;
   cover?: string;
+  /** Kode video YouTube, bila datanya berasal dari sana. */
+  video?: string;
   createdAt: string;
 }
 

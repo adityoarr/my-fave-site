@@ -9,6 +9,8 @@ export interface Game {
   rating: number | null;
   note: string;
   cover?: string;
+  /** Kode video YouTube, bila datanya berasal dari sana. */
+  video?: string;
   createdAt: string;
 }
 

@@ -48,7 +48,7 @@ const recentItems: RecentItem[] = [
   })),
   // 18+ sengaja tidak ditampilkan di halaman depan
   ...latestPerCategory(shows ?? [], (w) => (w.section === 'adult' ? null : w.section)).map((w) => ({
-    menu: 'watch' as const, href: `/series/${w.id}`, title: w.title,
+    menu: 'watch' as const, href: `/series/${w.id}`, img: w.cover, title: w.title,
     sub: [w.year, w.episodes && `${w.episodes} ${w.episodes === 1 ? 'episode' : 'episodes'}`].filter(Boolean).join(' · '),
     chip: `Watch · ${titleOf(watchSections, w.section!)}`, createdAt: w.createdAt,
   })),

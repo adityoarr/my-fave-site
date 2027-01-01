@@ -6,13 +6,15 @@ interface Props {
   title: string;
   kicker: string;
   cover?: string;
+  /** Kode video YouTube yang bisa diputar di halaman ini. */
+  video?: string;
   accent: string;
   note?: string;
   facts: { label: string; value: string }[];
   related: { href: string; title: string; sub: string; cover?: string }[];
 }
 
-const { parent, title, kicker, cover, accent, note, facts, related } = Astro.props;
+const { parent, title, kicker, cover, video, accent, note, facts, related } = Astro.props;
 ---
 
 <article class="detail wrap">
@@ -36,6 +38,18 @@ const { parent, title, kicker, cover, accent, note, facts, related } = Astro.pro
         </div>
       ))}
     </dl>
+
+    {video && (
+      <div class="m-frame d-video">
+        <iframe
+          src={`https://www.youtube.com/embed/${video}`}
+          title={`Video: ${title}`}
+          loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    )}
 
     <slot />
 

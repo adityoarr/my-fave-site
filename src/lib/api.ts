@@ -40,7 +40,7 @@ const SONG_CATEGORIES: Record<string, string> = {
 };
 
 export async function getSongs(filters: Record<string, string> = {}) {
-  const rows = await fetchAll('/videos', { sort: 'createdAt', direction: 'asc', ...filters }, 10);
+  const rows = await fetchAll('/listen', { sort: 'createdAt', direction: 'asc', ...filters }, 10);
   return rows
     .filter((v) => v?.videoCode)
     .map((v) => ({
@@ -70,7 +70,7 @@ const WATCH_SECTIONS: Record<string, string> = {
 };
 
 export async function getWatchlists() {
-  const rows = await fetchAll('/watchlists', { sort: 'createdAt', direction: 'desc' });
+  const rows = await fetchAll('/watch', { sort: 'createdAt', direction: 'desc' });
   return rows
     .filter((w) => w?.id)
     .map((w) => ({
@@ -79,6 +79,7 @@ export async function getWatchlists() {
       category: (w.category || '-') as string,
       section: WATCH_SECTIONS[String(w.category ?? '').toLowerCase().trim()] ?? null, // null = kategori tidak dikenal
       year: (w.year ?? null) as number | null,
+      cover: (w.coverLink || undefined) as string | undefined,
       episodes: (w.detailCount ?? 0) as number,
       createdAt: (w.createdAt ?? '') as string,
     }));
@@ -96,10 +97,11 @@ const toBook = (b: any): Book => ({
   max: b.total ?? null,
   flag: b.status ?? '',
   cover: b.coverLink || undefined,
+  video: b.videoCode || undefined,
   createdAt: b.createdAt ?? '',
 });
-export const getBooks = async () => (await fetchAll('/books')).filter((b) => b?.id).map(toBook);
-export const getBook = async (id: string) => toBook(await request(`/books/${encodeURIComponent(id)}`));
+export const getBooks = async () => (await fetchAll('/read')).filter((b) => b?.id).map(toBook);
+export const getBook = async (id: string) => toBook(await request(`/read/${encodeURIComponent(id)}`));
 
 /* ---------- Games ---------- */
 const toGame = (g: any): Game => ({
@@ -111,6 +113,7 @@ const toGame = (g: any): Game => ({
   rating: g.rating ?? null,
   note: g.note ?? '',
   cover: g.coverLink || undefined,
+  video: g.videoCode || undefined,
   createdAt: g.createdAt ?? '',
 });
 export const getGames = async () => (await fetchAll('/games')).filter((g) => g?.id).map(toGame);

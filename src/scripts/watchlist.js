@@ -6,7 +6,9 @@ const card = (s) => `
   <a class="poster" href="/series/${encodeURIComponent(s.id)}" data-item data-cat="${esc(s.section)}"
      data-title="${esc(s.title)}" data-search="${esc(s.category)}" data-year="${esc(s.year)}">
     <div class="p-cover">
-      <img src="${fallbackCover(s.title)}" alt="" width="400" height="600">
+      <img src="${esc(s.cover || fallbackCover(s.title))}" data-fb="${fallbackCover(s.title)}"
+           onerror="this.onerror=null;this.src=this.dataset.fb" alt="" width="400" height="600"
+           loading="lazy" decoding="async" referrerpolicy="no-referrer">
       <span class="p-status api">▶ ${Number(s.episodes) || 0} ${Number(s.episodes) === 1 ? 'episode' : 'episodes'}</span>
     </div>
     <div class="p-meta">
@@ -24,7 +26,7 @@ async function load() {
 
   let items = null;
   try {
-    const r = await fetch('/api/watchlists');
+    const r = await fetch('/api/watch');
     if (r.ok) items = await r.json();
   } catch (err) {
     console.warn('Failed to load the watchlist from the API.', err);

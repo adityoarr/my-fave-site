@@ -47,7 +47,7 @@ async function loadTracks() {
 
   let tracks = null;
   try {
-    const r = await fetch('/api/yt-fave');
+    const r = await fetch('/api/listen');
     if (r.ok) tracks = await r.json();
   } catch (err) {
     console.warn('Failed to load songs.', err);

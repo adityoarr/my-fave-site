@@ -18,8 +18,8 @@ if (!/^[0-9a-zA-Z-]{6,}$/.test(id)) {
 } else {
   try {
     const [details, lists] = await Promise.all([
-      fetchAll(`/watchlists/${id}/details`),
-      fetchAll('/watchlists'),
+      fetchAll(`/watch/${id}/details`),
+      fetchAll('/watch'),
     ]);
     const found = lists.find((w) => String(w.id) === String(id));
     meta = found ? { title: found.title, category: found.category, year: found.year } : null;

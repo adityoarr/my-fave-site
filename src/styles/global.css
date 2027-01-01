@@ -427,6 +427,7 @@ main:focus{outline:none}
 .d-facts{display:flex;flex-wrap:wrap;gap:1.2rem 2.6rem;margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
 .d-facts dt{font-size:.8rem;color:var(--mut)}
 .d-facts dd{font-weight:500}
+.d-video{max-width:640px;margin-top:2rem}
 .d-body .progress{max-width:420px;margin-top:1.6rem}
 .d-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
 .wip-open{font-family:var(--font-m);font-size:.75rem;color:var(--c-games)}
